@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ARG Group of Colleges - Student Login</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0;
+    background: linear-gradient(135deg, #007bff, #004a9f);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #loginScreen, #homeScreen, #locationScreen, #mainMenu, #profileSection {
+    max-width: 450px;
+    width: 100%;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.3);
+    box-sizing: border-box;
+    overflow-y: auto;
+    max-height: 90vh;
+  }
+  #logo {
+    display: block;
+    margin: 0 auto 15px auto;
+    width: 150px;
+  }
+  input[type="text"], input[type="password"], input[type="tel"], input[type="number"],
+  input[type="date"], select, textarea, input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 15px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+  }
+  textarea {
+    resize: vertical;
+  }
+  button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    background: #007bff;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+  }
+  button:hover {
+    background: #0056b3;
+  }
+  h2, h3, h4 {
+    margin-top: 0;
+  }
+  .info-box {
+    background: #e9ecef;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+  }
+  .hidden {
+    display: none;
+  }
+  #options button {
+    margin: 5px 0;
+    width: 100%;
+  }
+  #routineTable {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 12px;
+  }
+  #routineTable th, #routineTable td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+  }
+  #passValiditySection {
+    margin-top: 15px;
+  }
+  #logout {
+    background: #dc3545;
+    margin-top: 15px;
+    width: 100%;
+  }
+  #passStatusMessage {
+    margin-top: 10px;
+    font-weight: bold;
+  }
+  #passHistoryList, #loginHistoryList, #holidayList, #deviceList {
+    max-height: 150px;
+    overflow-y: auto;
+    background: #f9f9f9;
+    border: 1px solid #ccc;
+    padding: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  label {
+    font-weight: bold;
+  }
+  #forgotSection {
+    margin-top: 15px;
+    background: #eef5ff;
+    padding: 15px;
+    border-radius: 6px;
+  }
+  #forgotSection label {
+    font-weight: normal;
+  }
+  #forgotLinks {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+  #forgotLinks a {
+    color: #007bff;
+    cursor: pointer;
+    text-decoration: underline;
+    font-weight: bold;
+  }
+  #passTypeSection select {
+    font-weight: normal;
+  }
+  #profileNav {
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+  }
+  #profileNav button {
+    width: 32%;
+  }
+  .activeProfileTab {
+    background-color: #0056b3;
+  }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <img src="https://dummyimage.com/150x50/007bff/ffffff&text=ARG1+Logo" alt="ARG1 Logo" id="logo" />
+  <h2>Student Login - ARG Group of Colleges</h2>
+
+  <label for="username">Username:</label>
+  <input type="text" id="username" placeholder="Enter username" autocomplete="off" />
+
+  <label for="password">Password:</label>
+  <div style="position: relative; width: 100%;">
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter password"
+      autocomplete="off"
+      style="width: 100%; padding-right: 40px; box-sizing: border-box;"
+    />
+    <button
+      type="button"
+      id="togglePassword"
+      title="Show/Hide Password"
+      style="
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        padding: 0;
+        color: #007bff;
+      "
+    >
+      👁️
+    </button>
+  </div>
+
+  <button id="loginBtn">Login</button>
+  <p id="loginMessage" style="color:red;"></p>
+</div>
+
+<div id="locationScreen" class="hidden">
+  <h2>Location Permission Required</h2>
+  <p>You must allow location access to proceed.</p>
+  <button id="requestLocationBtn">Allow Location</button>
+  <p id="locationMessage" style="color:red;"></p>
+</div>
+
+<div id="homeScreen" class="hidden">
+  <h2>Welcome, <span id="displayUsername"></span></h2>
+  <h3>Profile - ARG Group of Colleges</h3>
+  <div class="info-box">
+    <strong>Username:</strong> <span id="profileUsername"></span><br />
+    <strong>Logged in at:</strong> <span id="loginTime"></span><br />
+    <strong>IP Address:</strong> <span id="ipAddress">Loading...</span><br />
+    <strong>Browser Info:</strong> <span id="browserInfo"></span><br />
+    <strong>Device Info:</strong> <span id="deviceInfo"></span><br />
+    <strong>Login Day:</strong> <span id="loginDay"></span><br />
+    <strong>Active Duration:</strong> <span id="activeDuration">0 min 0 sec</span>
+  </div>
+
+  <div id="forgotLinks">
+    <a id="forgotUsernameLink">Forgot Username</a>
+    <a id="forgotPasswordLink">Forgot Password</a>
+  </div>
+
+  <div id="forgotSection" class="hidden">
+    <h3 id="forgotTitle"></h3>
+    <p><strong>User VID No:</strong> <span id="userVid">VID123456789</span></p>
+    <label for="registeredMobile">Registered Mobile No:</label>
+    <input type="tel" id="registeredMobile" placeholder="Enter your registered mobile number" maxlength="10" pattern="[0-9]{10}" />
+    <button id="submitRequestBtn">Submit Request</button>
+    <p id="forgotMessage" style="color: green;"></p>
+  </div>
+
+  <button id="goToMainMenu">Home</button>
+  <button id="logout">Logout</button>
+  <button id="openProfileBtn">Profile</button>
+</div>
+
+<div id="profileSection" class="hidden">
+  <h2>Profile & Settings</h2>
+  <div id="profileNav">
+    <button id="profilePwTab" class="activeProfileTab">Change Password</button>
+    <button id="profilePassHistoryTab">Pass History</button>
+    <button id="profileLoginHistoryTab">Login & Device History</button>
+  </div>
+
+  <div id="profilePwContent">
+    <label for="currentPassword">Current Password:</label>
+    <input type="password" id="currentPassword" placeholder="Enter current password" />
+    <label for="newPassword">New Password:</label>
+    <input type="password" id="newPassword" placeholder="Enter new password" />
+    <label for="confirmPassword">Confirm New Password:</label>
+    <input type="password" id="confirmPassword" placeholder="Confirm new password" />
+    <button id="changePasswordBtn">Change Password</button>
+    <p id="changePwdMsg" style="font-weight:bold;"></p>
+  </div>
+
+  <div id="profilePassHistoryContent" class="hidden">
+    <div id="passHistoryList"></div>
+  </div>
+
+  <div id="profileLoginHistoryContent" class="hidden">
+    <h4>Login & Device History</h4>
+    <div id="loginHistoryList"></div>
+    <h4>Past Holidays</h4>
+    <div id="holidayList"></div>
+    <h4>Devices Used</h4>
+    <div id="deviceList"></div>
+  </div>
+
+  <button id="profileBackBtn">Back</button>
+</div>
+
+<div id="mainMenu" class="hidden">
+  <h2>Main Menu</h2>
+  <div id="options">
+    <button id="checkRoutineBtn">Check Routine of Classes</button>
+    <button id="checkPassValidityBtn">Check Pass Validity & Applying</button>
+  </div>
+  <button id="backFromMainMenu" style="margin-top: 15px; background:#6c757d;">Back</button>
+  
+  <div id="routineSection" class="hidden">
+    <h3>Class Routine (Mon-Fri)</h3>
+    <table id="routineTable">
+      <thead>
+        <tr><th>Day</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mon</td><td>10:00 AM - 5:00 PM</td></tr>
+        <tr><td>Tue</td><td>10:00 AM - 5:00 PM</td></tr>
+        <tr><td>Wed</td><td>10:00 AM - 5:00 PM</td></tr>
+        <tr><td>Thu</td><td>10:00 AM - 5:00 PM</td></tr>
+        <tr><td>Fri</td><td>10:00 AM - 5:00 PM</td></tr>
+        <tr><td>Sat</td><td>Holiday</td></tr>
+        <tr><td>Sun</td><td>Holiday</td></tr>
+      </tbody>
+    </table>
+    <button id="backFromRoutine">Back</button>
+  </div>
+  <div id="passValiditySection" class="hidden">
+    <h3>Pass Validity & Application</h3>
+
+    <div id="passTypeSection">
+      <label for="passTypeSelect">Select Pass Type:</label>
+      <select id="passTypeSelect">
+        <option value="" disabled selected>Select a pass type</option>
+        <option value="sick">Sick Leave (Limit: 60)</option>
+        <option value="casual">Casual Leave (Limit: 20)</option>
+        <option value="family">Family Leave (Limit: 60)</option>
+      </select>
+    </div>
+
+    <div id="passLimits" style="margin-bottom:15px;">
+      <p><strong>Remaining Pass Limits:</strong></p>
+      <ul>
+        <li>Sick Leave: <span id="limitSick">60</span></li>
+        <li>Casual Leave: <span id="limitCasual">20</span></li>
+        <li>Family Leave: <span id="limitFamily">60</span></li>
+      </ul>
+    </div>
+
+    <label for="leaveReason">Reason for Leave:</label>
+    <textarea id="leaveReason" rows="3" placeholder="Write your reason here"></textarea>
+
+    <div id="fileUploadSection" class="hidden">
+      <label for="medicalCertificate">Upload Medical Certificate:</label>
+      <input type="file" id="medicalCertificate" accept=".pdf,.jpg,.jpeg,.png"/>
+    </div>
+
+    <button id="applyPassBtn">Apply for Pass</button>
+    <p id="applyStatusMessage" style="font-weight:bold; margin-top:10px;"></p>
+
+    <h4>Pass Usage History</h4>
+    <div id="passHistoryList"></div>
+
+    <button id="logout">Logout</button>
+    <button id="backFromPassValidity">Back</button>
+  </div>
+</div>
+
+<script>
+const USERNAME = "ANSHU27";
+let PASSWORD = "70014"; // stored password
+const INSTITUTE_NAME = "ARG Group of Colleges";
+
+const PASS_LIMITS = {
+  sick: 60,
+  casual: 20,
+  family: 60
+};
+
+const passUsedCounts = {
+  sick: 0,
+  casual: 0,
+  family: 0,
+};
+
+const loginEvents = [];
+const pastHolidays = [
+  { date: "2025-09-30", reason: "Holiday" },
+  { date: "2025-10-02", reason: "Holiday" }
+];
+const devicesUsed = new Set();
+
+const loginScreen = document.getElementById("loginScreen");
+const locationScreen = document.getElementById("locationScreen");
+const homeScreen = document.getElementById("homeScreen");
+const mainMenu = document.getElementById("mainMenu");
+const profileSection = document.getElementById("profileSection");
+
+const loginBtn = document.getElementById("loginBtn");
+const requestLocationBtn = document.getElementById("requestLocationBtn");
+const loginMessage = document.getElementById("loginMessage");
+const locationMessage = document.getElementById("locationMessage");
+
+const displayUsername = document.getElementById("displayUsername");
+const profileUsername = document.getElementById("profileUsername");
+const loginTimeSpan = document.getElementById("loginTime");
+const ipAddressSpan = document.getElementById("ipAddress");
+const browserInfoSpan = document.getElementById("browserInfo");
+const deviceInfoSpan = document.getElementById("deviceInfo");
+const loginDaySpan = document.getElementById("loginDay");
+const activeDurationSpan = document.getElementById("activeDuration");
+
+const goToMainMenuBtn = document.getElementById("goToMainMenu");
+const logoutBtns = document.querySelectorAll("#logout");
+const openProfileBtn = document.getElementById("openProfileBtn");
+
+const checkRoutineBtn = document.getElementById("checkRoutineBtn");
+const checkPassValidityBtn = document.getElementById("checkPassValidityBtn");
+const routineSection = document.getElementById("routineSection");
+const passValiditySection = document.getElementById("passValiditySection");
+
+const backFromRoutineBtn = document.getElementById("backFromRoutine");
+const backFromPassValidityBtn = document.getElementById("backFromPassValidity");
+const backFromMainMenuBtn = document.getElementById("backFromMainMenu");
+
+const passTypeSelect = document.getElementById("passTypeSelect");
+const leaveReasonInput = document.getElementById("leaveReason");
+const medicalCertInput = document.getElementById("medicalCertificate");
+const fileUploadSection = document.getElementById("fileUploadSection");
+const applyPassBtn = document.getElementById("applyPassBtn");
+const applyStatusMessage = document.getElementById("applyStatusMessage");
+
+const limitSickSpan = document.getElementById("limitSick");
+const limitCasualSpan = document.getElementById("limitCasual");
+const limitFamilySpan = document.getElementById("limitFamily");
+
+const passHistoryList = document.querySelectorAll("#passHistoryList");
+
+const togglePasswordBtn = document.getElementById("togglePassword");
+const passwordInput = document.getElementById("password");
+
+const forgotUsernameLink = document.getElementById("forgotUsernameLink");
+const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+const forgotSection = document.getElementById("forgotSection");
+const forgotTitle = document.getElementById("forgotTitle");
+const userVid = document.getElementById("userVid");
+const registeredMobile = document.getElementById("registeredMobile");
+const submitRequestBtn = document.getElementById("submitRequestBtn");
+const forgotMessage = document.getElementById("forgotMessage");
+
+const profilePwTab = document.getElementById("profilePwTab");
+const profilePassHistoryTab = document.getElementById("profilePassHistoryTab");
+const profileLoginHistoryTab = document.getElementById("profileLoginHistoryTab");
+
+const profilePwContent = document.getElementById("profilePwContent");
+const profilePassHistoryContent = document.getElementById("profilePassHistoryContent");
+const profileLoginHistoryContent = document.getElementById("profileLoginHistoryContent");
+
+const changePasswordBtn = document.getElementById("changePasswordBtn");
+const changePwdMsg = document.getElementById("changePwdMsg");
+const currentPasswordInput = document.getElementById("currentPassword");
+const newPasswordInput = document.getElementById("newPassword");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+
+let loginTimestamp = null;
+let activeInterval = null;
+let passHistory = [];
+
+function showElement(el) { el.classList.remove("hidden"); }
+function hideElement(el) { el.classList.add("hidden"); }
+
+function getDeviceInfo() {
+  return navigator.userAgent || "Unknown device";
+}
+function getBrowserInfo() {
+  return navigator.userAgent || "Unknown browser";
+}
+function formatDateTime(dt) {
+  return dt.toLocaleString();
+}
+function formatDay(dt) {
+  return dt.toLocaleDateString(undefined, { weekday: "long" });
+}
+function updateActiveDuration() {
+  const now = new Date();
+  const diffSeconds = Math.floor((now - loginTimestamp) / 1000);
+  const minutes = Math.floor(diffSeconds / 60);
+  const seconds = diffSeconds % 60;
+  activeDurationSpan.textContent = `${minutes} min ${seconds} sec`;
+}
+
+function requestUserLocation() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("Geolocation not supported"));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve(position);
+      },
+      (error) => {
+        reject(error);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+}
+
+async function fetchIpAddress() {
+  try {
+    const response = await fetch('https://api64.ipify.org?format=json');
+    const data = await response.json();
+    ipAddressSpan.textContent = data.ip || "Unavailable";
+    recordLoginEvent(data.ip);
+  } catch {
+    ipAddressSpan.textContent = "Unavailable";
+    recordLoginEvent("Unavailable");
+  }
+}
+
+function recordLoginEvent(ip) {
+  const dt = new Date();
+  const device = getDeviceInfo();
+  const browser = getBrowserInfo();
+  loginEvents.push({ timestamp: dt.toISOString(), ip, device, browser });
+  devicesUsed.add(device);
+}
+
+function loadPassData() {
+  const storedCounts = localStorage.getItem("passUsedCounts");
+  const storedHistory = localStorage.getItem("passHistory");
+  if (storedCounts) {
+    const counts = JSON.parse(storedCounts);
+    Object.assign(passUsedCounts, counts);
+  }
+  if (storedHistory) {
+    passHistory = JSON.parse(storedHistory);
+  }
+}
+
+function savePassData() {
+  localStorage.setItem("passUsedCounts", JSON.stringify(passUsedCounts));
+  localStorage.setItem("passHistory", JSON.stringify(passHistory));
+}
+
+function updateLimitsDisplay() {
+  limitSickSpan.textContent = PASS_LIMITS.sick - passUsedCounts.sick;
+  limitCasualSpan.textContent = PASS_LIMITS.casual - passUsedCounts.casual;
+  limitFamilySpan.textContent = PASS_LIMITS.family - passUsedCounts.family;
+}
+
+function renderPassHistory() {
+  passHistoryList.forEach(list => {
+    list.innerHTML = "";
+    if (passHistory.length === 0) {
+      list.textContent = "No pass history yet.";
+      return;
+    }
+    passHistory.forEach(entry => {
+      const div = document.createElement("div");
+      const dt = new Date(entry.timestamp);
+      div.textContent = `${dt.toLocaleString()} - ${capitalize(entry.type)} Leave - ${entry.action} - Reason: ${entry.reason || "N/A"}${entry.fileName ? " - File: " + entry.fileName : ""}`;
+      list.appendChild(div);
+    });
+  });
+}
+
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+passTypeSelect.addEventListener("change", () => {
+  const val = passTypeSelect.value;
+  if (val === "sick") {
+    fileUploadSection.classList.remove("hidden");
+  } else {
+    fileUploadSection.classList.add("hidden");
+    medicalCertInput.value = "";
+  }
+  applyStatusMessage.textContent = "";
+});
+
+applyPassBtn.onclick = () => {
+  const selectedType = passTypeSelect.value;
+  const reason = leaveReasonInput.value.trim();
+  if (!selectedType) {
+    applyStatusMessage.style.color = "red";
+    applyStatusMessage.textContent = "Please select a pass type.";
+    return;
+  }
+  if (!reason) {
+    applyStatusMessage.style.color = "red";
+    applyStatusMessage.textContent = "Please provide a reason for leave.";
+    return;
+  }
+  if (passUsedCounts[selectedType] >= PASS_LIMITS[selectedType]) {
+    applyStatusMessage.style.color = "red";
+    applyStatusMessage.textContent = `Pass limit reached for ${selectedType} leave.`;
+    return;
+  }
+  if (selectedType === "sick") {
+    if (medicalCertInput.files.length === 0) {
+      applyStatusMessage.style.color = "red";
+      applyStatusMessage.textContent = "Please upload your medical certificate for sick leave.";
+      return;
+    }
+  }
+  if (passUsedCounts[selectedType] + 2 > PASS_LIMITS[selectedType]) {
+    applyStatusMessage.style.color = "red";
+    applyStatusMessage.textContent = `Not enough pass balance for this application.`;
+    return;
+  }
+  passUsedCounts[selectedType] += 2;
+  const now = new Date().toISOString();
+  let fileName = null;
+  if (selectedType === "sick" && medicalCertInput.files.length > 0) {
+    fileName = medicalCertInput.files[0].name;
+  }
+  passHistory.push({ type: selectedType, action: "Going Out", timestamp: now, reason, fileName });
+  passHistory.push({ type: selectedType, action: "Coming In", timestamp: now, reason, fileName });
+  savePassData();
+  updateLimitsDisplay();
+  renderPassHistory();
+  applyStatusMessage.style.color = "green";
+  applyStatusMessage.textContent = "Pass applied successfully.";
+  leaveReasonInput.value = "";
+  passTypeSelect.value = "";
+  medicalCertInput.value = "";
+  fileUploadSection.classList.add("hidden");
+};
+
+loginBtn.onclick = async () => {
+  loginMessage.textContent = "";
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (username !== USERNAME || password !== PASSWORD) {
+    loginMessage.textContent = "Invalid username or password.";
+    return;
+  }
+
+  try {
+    await requestUserLocation();
+  } catch {
+    hideElement(loginScreen);
+    showElement(locationScreen);
+    return;
+  }
+
+  onLoginSuccess(username);
+};
+
+requestLocationBtn.onclick = async () => {
+  locationMessage.textContent = "";
+  try {
+    await requestUserLocation();
+    hideElement(locationScreen);
+    showElement(loginScreen);
+  } catch {
+    locationMessage.textContent = "Location access denied. Access blocked.";
+  }
+};
+
+function onLoginSuccess(username) {
+  hideElement(loginScreen);
+  hideElement(locationScreen);
+  displayUsername.textContent = username;
+  profileUsername.textContent = username;
+  loginTimestamp = new Date();
+  loginTimeSpan.textContent = formatDateTime(loginTimestamp);
+  loginDaySpan.textContent = formatDay(loginTimestamp);
+  browserInfoSpan.textContent = getBrowserInfo();
+  deviceInfoSpan.textContent = getDeviceInfo();
+  fetchIpAddress();
+  devicesUsed.add(getDeviceInfo());
+  showElement(homeScreen);
+  forgotSection.classList.add("hidden");
+  forgotMessage.textContent = "";
+  if (activeInterval) clearInterval(activeInterval);
+  activeInterval = setInterval(updateActiveDuration, 1000);
+}
+
+forgotUsernameLink.onclick = () => {
+  forgotTitle.textContent = "Forgot Username";
+  userVid.textContent = "VID123456789";
+  registeredMobile.value = "";
+  forgotMessage.textContent = "";
+  showElement(forgotSection);
+};
+
+forgotPasswordLink.onclick = () => {
+  forgotTitle.textContent = "Forgot Password";
+  userVid.textContent = "VID123456789";
+  registeredMobile.value = "";
+  forgotMessage.textContent = "";
+  showElement(forgotSection);
+};
+
+submitRequestBtn.onclick = () => {
+  const mobile = registeredMobile.value.trim();
+  if (!/^[0-9]{10}$/.test(mobile)) {
+    forgotMessage.style.color = "red";
+    forgotMessage.textContent = "Please enter a valid 10-digit mobile number.";
+    return;
+  }
+  forgotMessage.style.color = "green";
+  forgotMessage.textContent = "Request submitted successfully. Our team will contact you shortly.";
+  registeredMobile.value = "";
+};
+
+goToMainMenuBtn.onclick = () => {
+  hideElement(homeScreen);
+  showElement(mainMenu);
+  hideElement(routineSection);
+  hideElement(passValiditySection);
+  applyStatusMessage.textContent = "";
+  forgotSection.classList.add("hidden");
+  forgotMessage.textContent = "";
+};
+
+// New Back button in Main Menu goes back to Home screen
+backFromMainMenuBtn.onclick = () => {
+  hideElement(mainMenu);
+  showElement(homeScreen);
+};
+
+logoutBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (activeInterval) clearInterval(activeInterval);
+    document.getElementById("username").value = "";
+    passwordInput.type = "password";
+    togglePasswordBtn.textContent = "👁️";
+    document.getElementById("password").value = "";
+    loginMessage.textContent = "";
+    showElement(loginScreen);
+    hideElement(homeScreen);
+    hideElement(mainMenu);
+    hideElement(routineSection);
+    hideElement(passValiditySection);
+    hideElement(profileSection);
+    forgotSection.classList.add("hidden");
+    forgotMessage.textContent = "";
+  });
+});
+
+checkRoutineBtn.onclick = () => {
+  showElement(routineSection);
+  hideElement(passValiditySection);
+  forgotSection.classList.add("hidden");
+};
+backFromRoutineBtn.onclick = () => {
+  hideElement(routineSection);
+};
+backFromPassValidityBtn.onclick = () => {
+  hideElement(passValiditySection);
+};
+
+checkPassValidityBtn.onclick = () => {
+  showElement(passValiditySection);
+  hideElement(routineSection);
+  applyStatusMessage.textContent = "";
+  loadPassData();
+  updateLimitsDisplay();
+  renderPassHistory();
+  leaveReasonInput.value = "";
+  passTypeSelect.value = "";
+  medicalCertInput.value = "";
+  fileUploadSection.classList.add("hidden");
+  forgotSection.classList.add("hidden");
+  forgotMessage.textContent = "";
+};
+
+openProfileBtn.onclick = () => {
+  hideElement(homeScreen);
+  showElement(profileSection);
+  showProfileTab("password");
+};
+
+profileBackBtn.onclick = () => {
+  hideElement(profileSection);
+  showElement(homeScreen);
+};
+
+// Profile tab buttons
+profilePwTab.onclick = () => showProfileTab("password");
+profilePassHistoryTab.onclick = () => { showProfileTab("passHistory"); renderPassHistory(); };
+profileLoginHistoryTab.onclick = () => { showProfileTab("loginHistory"); renderLoginHistory(); renderHolidays(); renderDevicesUsed(); };
+
+// Profile tab switch function
+function showProfileTab(tab) {
+  profilePwTab.classList.remove("activeProfileTab");
+  profilePassHistoryTab.classList.remove("activeProfileTab");
+  profileLoginHistoryTab.classList.remove("activeProfileTab");
+  profilePwContent.classList.add("hidden");
+  profilePassHistoryContent.classList.add("hidden");
+  profileLoginHistoryContent.classList.add("hidden");
+  if(tab === "password") {
+    profilePwTab.classList.add("activeProfileTab");
+    profilePwContent.classList.remove("hidden");
+  } else if(tab === "passHistory") {
+    profilePassHistoryTab.classList.add("activeProfileTab");
+    profilePassHistoryContent.classList.remove("hidden");
+  } else if(tab === "loginHistory") {
+    profileLoginHistoryTab.classList.add("activeProfileTab");
+    profileLoginHistoryContent.classList.remove("hidden");
+  }
+}
+
+// Change password functionality
+changePasswordBtn.onclick = () => {
+  changePwdMsg.textContent = "";
+  const currentPwd = currentPasswordInput.value;
+  const newPwd = newPasswordInput.value;
+  const confirmPwd = confirmPasswordInput.value;
+  if (currentPwd !== PASSWORD) {
+    changePwdMsg.style.color = "red";
+    changePwdMsg.textContent = "Current password is incorrect.";
+    return;
+  }
+  if (newPwd.length < 6) {
+    changePwdMsg.style.color = "red";
+    changePwdMsg.textContent = "New password must be at least 6 characters.";
+    return;
+  }
+  if (newPwd !== confirmPwd) {
+    changePwdMsg.style.color = "red";
+    changePwdMsg.textContent = "New passwords do not match.";
+    return;
+  }
+  PASSWORD = newPwd;
+  changePwdMsg.style.color = "green";
+  changePwdMsg.textContent = "Password changed successfully.";
+  currentPasswordInput.value = "";
+  newPasswordInput.value = "";
+  confirmPasswordInput.value = "";
+};
+
+// Render login history (stored in memory only)
+function renderLoginHistory() {
+  loginHistoryList.innerHTML = "";
+  if (loginEvents.length === 0) {
+    loginHistoryList.textContent = "No login history available.";
+    return;
+  }
+  loginEvents.forEach(event => {
+    const dt = new Date(event.timestamp);
+    const div = document.createElement("div");
+    div.textContent = `${dt.toLocaleString()} - IP: ${event.ip}`;
+    loginHistoryList.appendChild(div);
+  });
+}
+
+// Render holidays (static)
+function renderHolidays() {
+  holidayList.innerHTML = "";
+  if (pastHolidays.length === 0) {
+    holidayList.textContent = "No past holidays recorded.";
+    return;
+  }
+  pastHolidays.forEach(h => {
+    const div = document.createElement("div");
+    div.textContent = `${h.date}: ${h.reason}`;
+    holidayList.appendChild(div);
+  });
+}
+
+// Render devices used (unique)
+function renderDevicesUsed() {
+  deviceList.innerHTML = "";
+  if (devicesUsed.size === 0) {
+    deviceList.textContent = "No device info recorded.";
+    return;
+  }
+  devicesUsed.forEach(d => {
+    const div = document.createElement("div");
+    div.textContent = d;
+    deviceList.appendChild(div);
+  });
+}
+
+// Password toggle
+togglePasswordBtn.addEventListener("click", () => {
+  const type = passwordInput.type === "password" ? "text" : "password";
+  passwordInput.type = type;
+  togglePasswordBtn.textContent = type === "password" ? "👁️" : "🙈";
+});
+
+</script>
+</body>
+</html>
